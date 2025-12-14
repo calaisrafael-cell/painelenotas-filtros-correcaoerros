@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>eNotas - Painel de Vendas</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #f5f5f5;
+  }
+
+  /* Menu Superior */
+  .top-menu {
+    background: #fff;
+    border-bottom: 2px solid #e5e5e5;
+    margin-bottom: 0;
+  }
+
+  .top-menu-items {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+  }
+
+  .menu-item {
+    padding: 16px 24px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #666;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .menu-item.active {
+    color: #1abc9c;
+    border-bottom-color: #1abc9c;
+  }
+
+  /* Container */
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Card Principal */
+  .main-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  /* Barra de Ações */
+  .actions-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #fafafa;
+    border-bottom: 1px solid #e5e5e5;
+    position: relative;
+  }
+
+  .actions-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .actions-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn {
+    padding: 7px 14px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+
+  .btn:hover {
+    background: #f5f5f5;
+  }
+
+  .btn-primary {
+    background: #7b3fc5;
+    color: #fff;
+    border-color: #7b3fc5;
+  }
+
+  .btn-primary:hover {
+    background: #6b2fb5;
+  }
+
+  .btn-relatorio {
+    background: #3498db;
+    color: #fff;
+    border-color: #3498db;
+  }
+
+  .btn-relatorio:hover {
+    background: #2980b9;
+  }
+
+  /* Dropdown de Ações */
+  .dropdown-wrapper {
+    position: relative;
+  }
+
+  .dropdown-menu {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: calc(100% + 4px);
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    min-width: 220px;
+    z-index: 100;
+  }
+
+  .dropdown-menu.active {
+    display: block;
+  }
+
+  .dropdown-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    border-bottom: 1px solid #f5f5f5;
+  }
+
+  .dropdown-item:last-child {
+    border-bottom: none;
+  }
+
+  .dropdown-item:hover {
+    background: #f8f8f8;
+  }
+
+  /* Painel de Filtros */
+  .filtros-panel {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    width: 400px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    z-index: 100;
+  }
+
+  .filtros-panel.active {
+    display: block;
+  }
+
+  .filtros-panel-inner {
+    max-height: 600px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 20px;
+  }
+
+  /* Ajuste para telas pequenas ou quando há poucos resultados */
+  @media (max-height: 800px) {
+    .filtros-panel-inner {
+      max-height: 450px;
+    }
+  }
+
+  @media (max-height: 700px) {
+    .filtros-panel-inner {
+      max-height: 350px;
+    }
+  }
+
+  .filtros-panel-inner::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .filtros-panel-inner::-webkit-scrollbar-track {
+    background: #f5f5f5;
+    border-radius: 4px;
+  }
+
+  .filtros-panel-inner::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 4px;
+  }
+
+  .filtros-panel-inner::-webkit-scrollbar-thumb:hover {
+    background: #999;
+  }
+
+  .filtro-group {
+    margin-bottom: 16px;
+  }
+
+  .filtro-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 6px;
+  }
+
+  .filtro-group input,
+  .filtro-group select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+
+  .filtro-group input:focus,
+  .filtro-group select:focus {
+    outline: none;
+    border-color: #7b3fc5;
+  }
+
+  .filtro-group input::placeholder {
+    color: #999;
+  }
+
+  .filtro-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .filtro-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #e5e5e5;
+  }
+
+  .filtro-actions button {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .filtro-actions .btn-aplicar {
+    background: #7b3fc5;
+    color: #fff;
+    border-color: #7b3fc5;
+  }
+
+  .filtro-actions .btn-aplicar:hover {
+    background: #6b2fb5;
+  }
+
+  .filtro-actions button:hover {
+    background: #f5f5f5;
+  }
+
+  /* Tabela */
+  .table-wrapper {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead {
+    background: #f8f8f8;
+  }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 2px solid #e5e5e5;
+  }
+
+  th.sortable {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  th.sortable:hover {
+    background: #f0f0f0;
+  }
+
+  td {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #555;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  tbody tr:hover {
+    background: #fafafa;
+  }
+
+  .col-checkbox {
+    width: 40px;
+    text-align: center;
+  }
+
+  .col-data {
+    width: 100px;
+  }
+
+  .col-produto {
+    width: auto;
+  }
+
+  .col-cliente {
+    width: auto;
+  }
+
+  .col-valor {
+    width: 100px;
+    text-align: right;
+  }
+
+  .col-notas {
+    width: 100px;
+    text-align: center;
+  }
+
+  .col-venda {
+    width: 120px;
+  }
+
+  .col-canal {
+    width: 140px;
+  }
+
+  .col-acoes {
+    width: 120px;
+    text-align: center;
+  }
+
+  .btn-visualizar {
+    padding: 6px 16px;
+    border: none;
+    border-radius: 4px;
+    background: #7b3fc5;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-visualizar:hover {
+    background: #6b2fb5;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .badge.completa {
+    background: #e8f5e9;
+    color: #2e7d32;
+  }
+
+  .badge.garantia {
+    background: #fff3e0;
+    color: #e65100;
+  }
+
+  .badge.pendente {
+    background: #fff8e1;
+    color: #f57c00;
+  }
+
+  .badge.cancelada {
+    background: #ffebee;
+    color: #c62828;
+  }
+
+  .badge.emissao {
+    background: #fff3cd;
+    color: #856404;
+  }
+
+  .badge.emitida {
+    background: #d4edda;
+    color: #155724;
+  }
+
+  .badge.atencao {
+    background: #ffeaa7;
+    color: #e17055;
+  }
+
+  .canal-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .canal-hotmart {
+    background: #ff6b35;
+    color: #fff;
+  }
+
+  .canal-eduzz {
+    background: #00d9ff;
+    color: #fff;
+  }
+
+  .canal-sympla {
+    background: #ff4757;
+    color: #fff;
+  }
+
+  .canal-manual {
+    background: #a29bfe;
+    color: #fff;
+  }
+
+  /* Ícones de Nota */
+  .nota-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #f0f0f0;
+    color: #666;
+    font-size: 14px;
+    margin: 0 2px;
+  }
+
+  .nota-icon.info {
+    background: #e3f2fd;
+    color: #1976d2;
+  }
+
+  .nota-icon.print {
+    background: #f3e5f5;
+    color: #7b1fa2;
+  }
+
+  /* Rodapé com Totais */
+  .table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #fafafa;
+    border-top: 2px solid #e5e5e5;
+    font-size: 13px;
+  }
+
+  .footer-totals {
+    display: flex;
+    gap: 20px;
+  }
+
+  .total-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .total-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .total-value {
+    font-weight: 600;
+    color: #333;
+  }
+
+  /* Paginação */
+  .paginacao {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .paginacao button {
+    padding: 6px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .paginacao button:hover:not(:disabled) {
+    background: #f5f5f5;
+  }
+
+  .paginacao button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .page-info {
+    color: #666;
+    font-size: 13px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #323232;
+    color: #fff;
+    padding: 14px 20px;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    display: none;
+    z-index: 1000;
+    font-size: 14px;
+  }
+
+  .toast.show {
+    display: block;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { transform: translateX(400px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  /* Checkbox customizado */
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- Menu Superior -->
+<div class="top-menu">
+  <div class="top-menu-items">
+    <div class="menu-item active">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+      </svg>
+      Vendas
+    </div>
+  </div>
+</div>
+
+<!-- Container -->
+<div class="container">
+  <div class="main-card">
+    
+    <!-- Barra de Ações -->
+    <div class="actions-bar">
+      <div class="actions-left">
+        <div class="dropdown-wrapper">
+          <button class="btn" id="acoesBtn">Ações em massa</button>
+          <div class="dropdown-menu" id="acoesDropdown">
+            <div class="dropdown-item">📧 Enviar Email</div>
+            <div class="dropdown-item">📄 Emitir Notas</div>
+            <div class="dropdown-item">❌ Cancelar Selecionadas</div>
+            <div class="dropdown-item">📥 Exportar CSV</div>
+          </div>
+        </div>
+
+        <button class="btn btn-relatorio" id="btnRelatorio">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+          </svg>
+          Relatório
+        </button>
+      </div>
+
+      <div class="actions-right">
+        <div class="dropdown-wrapper">
+          <button class="btn" id="filtrosBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/>
+            </svg>
+            Filtros
+          </button>
+
+          <!-- Painel de Filtros -->
+          <div class="filtros-panel" id="filtrosPanel">
+            <div class="filtros-panel-inner">
+            
+            <div class="filtro-group">
+              <label>Data competência</label>
+              <div class="filtro-row">
+                <div>
+                  <input type="date" id="filtroDataInicio" value="2025-01-01" placeholder="de:">
+                </div>
+                <div>
+                  <input type="date" id="filtroDataFim" value="2025-12-31" placeholder="até:">
+                </div>
+              </div>
+            </div>
+
+            <div class="filtro-group">
+              <label>Cliente</label>
+              <input type="text" id="filtroCliente" placeholder="digite um ou mais nomes de clientes">
+            </div>
+
+            <div class="filtro-group">
+              <label>Produto</label>
+              <input type="text" id="filtroProduto" placeholder="digite um ou mais produtos">
+            </div>
+
+            <div class="filtro-group">
+              <label>Status</label>
+              <select id="filtroStatus">
+                <option value="">clique para selecionar um ou mais status</option>
+                <option value="Em emissão">Em emissão</option>
+                <option value="Pendente">Pendente</option>
+                <option value="Emitida">Emitida</option>
+                <option value="Necessita de atenção">Necessita de atenção</option>
+                <option value="Cancelada">Cancelada</option>
+                <option value="completa">Completa</option>
+                <option value="em garantia">Em Garantia</option>
+              </select>
+            </div>
+
+            <div class="filtro-group">
+              <label>Canal</label>
+              <select id="filtroCanal">
+                <option value="">clique para selecionar um ou mais canais</option>
+                <option value="Hotmart">Hotmart</option>
+                <option value="Eduzz">Eduzz</option>
+                <option value="Sympla">Sympla</option>
+                <option value="Manual">Manual</option>
+              </select>
+            </div>
+
+            <div class="filtro-group">
+              <label># Tag</label>
+              <input type="text" id="filtroTag" placeholder="digite uma ou mais tags">
+            </div>
+
+            <div class="filtro-group">
+              <label>Tipo NFe</label>
+              <select id="filtroTipoNFe">
+                <option value="">clique para selecionar um ou mais tipos de NFe</option>
+                <option value="nfse">NFS-e (Serviço)</option>
+                <option value="nfe">NF-e (Produto)</option>
+                <option value="split">Split (NFS-e + NF-e)</option>
+              </select>
+            </div>
+
+            <div class="filtro-actions">
+              <button id="limparFiltros">Limpar</button>
+              <button class="btn-aplicar" id="aplicarFiltros">Aplicar</button>
+            </div>
+            
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabela -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-checkbox">
+              <input type="checkbox" id="selectAll">
+            </th>
+            <th class="col-data sortable">
+              Data
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: middle; margin-left: 4px;">
+                <path d="M7 10l5 5 5-5z"/>
+              </svg>
+            </th>
+            <th class="col-produto">Produto</th>
+            <th class="col-cliente">Cliente</th>
+            <th class="col-valor">Valor</th>
+            <th class="col-notas">Notas Fiscais</th>
+            <th class="col-venda">Venda</th>
+            <th class="col-canal">Canal</th>
+            <th class="col-acoes">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaVendas">
+          <!-- Preenchido via JavaScript -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Rodapé com Totais e Paginação -->
+    <div class="table-footer">
+      <div class="footer-totals">
+        <div class="total-item">
+          <svg class="total-icon" viewBox="0 0 24 24" fill="#666">
+            <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+          </svg>
+          <span class="total-value">R$ 102,00</span>
+        </div>
+        <div class="total-item">
+          <svg class="total-icon" viewBox="0 0 24 24" fill="#666">
+            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+          </svg>
+          <span class="total-value">R$ 2.351,22</span>
+        </div>
+        <div class="total-item">
+          <span>=</span>
+          <span class="total-value">R$ 2.453,22</span>
+        </div>
+      </div>
+
+      <div class="paginacao">
+        <span class="page-info" id="pageInfo">Página 1 de 5</span>
+        <button id="btnAnterior" disabled>← Anterior</button>
+        <button id="btnProximo">Próximo →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// Dados de vendas
+const vendasData = [
+  // Janeiro
+  {data: '2025-01-05', produto: 'Curso de Gestão Empresarial', cliente: 'Maria Oliveira', valor: 199.00, notas: 'erro', venda: 'completa', canal: 'Manual'},
+  {data: '2025-01-08', produto: 'Imersão Mestres da Audiência', cliente: 'Leila Carvalho', valor: 42.90, notas: 'print', venda: 'completa', canal: 'Manual'},
+  {data: '2025-01-12', produto: 'Produto de Teste CC', cliente: 'Indústrias XYZ', valor: 1.00, notas: 'erro', venda: 'completa', canal: 'Sympla'},
+  {data: '2025-01-15', produto: 'teste', cliente: 'Caroline Alves - Cliente Teste', valor: 1.00, notas: 'vazio', venda: 'em garantia', canal: 'Manual'},
+  {data: '2025-01-18', produto: 'Mentoria Avançada', cliente: 'Construtora Gamma', valor: 150.00, notas: 'info', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-01-22', produto: 'Plano Enterprise', cliente: 'Inovações Beta Ltda', valor: 1.00, notas: 'completa', venda: 'completa', canal: 'Eduzz'},
+  {data: '2025-01-25', produto: 'Plano Business', cliente: 'Logística Alpha S/A', valor: 1.00, notas: 'print-info', venda: 'completa', canal: 'Manual'},
+  {data: '2025-01-28', produto: 'Plano Plus', cliente: 'Consultoria Omega', valor: 1.00, notas: 'info', venda: 'completa', canal: 'Sympla'},
+  
+  // Fevereiro
+  {data: '2025-02-03', produto: 'teste', cliente: 'TechStart Inc', valor: 1.00, notas: 'vazio', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-02-07', produto: 'Produto de Teste CC', cliente: 'Varejo Premium', valor: 1.00, notas: 'erro', venda: 'Pendente', canal: 'Eduzz'},
+  {data: '2025-02-10', produto: 'Plano Enterprise', cliente: 'Distribuidora Sul', valor: 1.00, notas: 'print', venda: 'completa', canal: 'Manual'},
+  {data: '2025-02-14', produto: 'Plano Business', cliente: 'Atacado Norte Ltda', valor: 1.00, notas: 'print-info', venda: 'completa', canal: 'Sympla'},
+  {data: '2025-02-17', produto: 'Plano Plus', cliente: 'E-commerce Plus', valor: 1.00, notas: 'info', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-02-20', produto: 'teste', cliente: 'Marketplace Pro', valor: 1.00, notas: 'completa', venda: 'completa', canal: 'Eduzz'},
+  {data: '2025-02-24', produto: 'Plano Pro', cliente: 'SaaS Innovations', valor: 1.00, notas: 'vazio', venda: 'Cancelada', canal: 'Manual'},
+  {data: '2025-02-27', produto: 'Produto de Teste CC', cliente: 'Digital Agency XYZ', valor: 1.00, notas: 'print-info', venda: 'completa', canal: 'Sympla'},
+  
+  // Março
+  {data: '2025-03-03', produto: 'teste', cliente: 'Automação Smart', valor: 1.00, notas: 'erro', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-03-06', produto: 'Curso de Gestão Empresarial', cliente: 'Finanças Corp', valor: 199.00, notas: 'info', venda: 'Pendente', canal: 'Eduzz'},
+  {data: '2025-03-10', produto: 'Plano Pro', cliente: 'Marketing Digital Pro', valor: 1.00, notas: 'print', venda: 'completa', canal: 'Manual'},
+  {data: '2025-03-13', produto: 'Produto de Teste CC', cliente: 'Soluções Web', valor: 1.00, notas: 'vazio', venda: 'completa', canal: 'Sympla'},
+  {data: '2025-03-17', produto: 'teste', cliente: 'Tech Consultoria', valor: 1.00, notas: 'print-info', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-03-20', produto: 'Plano Enterprise', cliente: 'Inovação Digital', valor: 1.00, notas: 'info', venda: 'completa', canal: 'Eduzz'},
+  {data: '2025-03-24', produto: 'Plano Plus', cliente: 'Cloud Services SA', valor: 1.00, notas: 'vazio', venda: 'Em emissão', canal: 'Manual'},
+  {data: '2025-03-27', produto: 'Plano Pro', cliente: 'Data Analytics Pro', valor: 1.00, notas: 'completa', venda: 'completa', canal: 'Sympla'},
+  
+  // Abril
+  {data: '2025-04-02', produto: 'Produto de Teste CC', cliente: 'Software House Beta', valor: 1.00, notas: 'print-info', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-04-05', produto: 'Plano Enterprise', cliente: 'E-learning Platform', valor: 1.00, notas: 'print', venda: 'completa', canal: 'Eduzz'},
+  {data: '2025-04-09', produto: 'teste', cliente: 'Mobile Apps Inc', valor: 1.00, notas: 'vazio', venda: 'Pendente', canal: 'Manual'},
+  {data: '2025-04-12', produto: 'Plano Plus', cliente: 'Web Solutions', valor: 1.00, notas: 'info', venda: 'completa', canal: 'Sympla'},
+  {data: '2025-04-16', produto: 'Plano Business', cliente: 'Digital Transform', valor: 1.00, notas: 'completa', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-04-19', produto: 'teste', cliente: 'Tech Innovations', valor: 1.00, notas: 'vazio', venda: 'Cancelada', canal: 'Eduzz'},
+  {data: '2025-04-23', produto: 'Plano Enterprise', cliente: 'Smart Solutions', valor: 1.00, notas: 'print-info', venda: 'completa', canal: 'Manual'},
+  {data: '2025-04-26', produto: 'Produto de Teste CC', cliente: 'AI Services Corp', valor: 1.00, notas: 'info', venda: 'Necessita de atenção', canal: 'Sympla'},
+  
+  // Maio
+  {data: '2025-05-01', produto: 'teste', cliente: 'Blockchain Tech', valor: 1.00, notas: 'erro', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-05-05', produto: 'Plano Enterprise', cliente: 'Crypto Solutions', valor: 1.00, notas: 'print-info', venda: 'Emitida', canal: 'Eduzz'},
+  {data: '2025-05-08', produto: 'Plano Business', cliente: 'FinTech Innovations', valor: 1.00, notas: 'print', venda: 'Pendente', canal: 'Manual'},
+  {data: '2025-05-12', produto: 'Plano Pro', cliente: 'Security Systems', valor: 1.00, notas: 'completa', venda: 'completa', canal: 'Sympla'},
+  {data: '2025-05-15', produto: 'teste', cliente: 'IoT Platform', valor: 1.00, notas: 'info', venda: 'em garantia', canal: 'Hotmart'},
+  {data: '2025-05-19', produto: 'Produto de Teste CC', cliente: 'Big Data Corp', valor: 1.00, notas: 'print-info', venda: 'completa', canal: 'Eduzz'},
+  {data: '2025-05-22', produto: 'Plano Business', cliente: 'Cloud Computing SA', valor: 1.00, notas: 'vazio', venda: 'completa', canal: 'Manual'},
+  {data: '2025-05-26', produto: 'Plano Pro', cliente: 'DevOps Solutions', valor: 1.00, notas: 'completa', venda: 'completa', canal: 'Sympla'},
+  
+  {data: '2025-06-02', produto: 'teste', cliente: 'API Gateway Inc', valor: 1.00, notas: 'vazio', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-06-05', produto: 'Plano Enterprise', cliente: 'Microservices Pro', valor: 1.00, notas: 'info', venda: 'Cancelada', canal: 'Eduzz'},
+  {data: '2025-06-09', produto: 'Plano Plus', cliente: 'Container Tech', valor: 1.00, notas: 'print', venda: 'completa', canal: 'Manual'},
+  {data: '2025-06-12', produto: 'Produto de Teste CC', cliente: 'Serverless Corp', valor: 1.00, notas: 'vazio', venda: 'Pendente', canal: 'Sympla'},
+  {data: '2025-06-16', produto: 'Plano Business', cliente: 'Edge Computing', valor: 1.00, notas: 'print-info', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-06-19', produto: 'teste', cliente: 'Quantum Solutions', valor: 1.00, notas: 'completa', venda: 'completa', canal: 'Eduzz'},
+  {data: '2025-06-23', produto: 'Plano Pro', cliente: 'Neural Networks AI', valor: 1.00, notas: 'info', venda: 'Necessita de atenção', canal: 'Manual'},
+  {data: '2025-06-26', produto: 'Plano Plus', cliente: 'Machine Learning Co', valor: 1.00, notas: 'print-info', venda: 'completa', canal: 'Sympla'},
+  
+  {data: '2025-07-01', produto: 'Produto de Teste CC', cliente: 'Deep Learning Hub', valor: 1.00, notas: 'vazio', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-07-04', produto: 'Plano Enterprise', cliente: 'Computer Vision Pro', valor: 1.00, notas: 'print', venda: 'Emitida', canal: 'Eduzz'},
+  {data: '2025-07-08', produto: 'teste', cliente: 'NLP Technologies', valor: 1.00, notas: 'info', venda: 'Em emissão', canal: 'Manual'},
+  {data: '2025-07-11', produto: 'Plano Plus', cliente: 'Robotics Automation', valor: 1.00, notas: 'vazio', venda: 'completa', canal: 'Sympla'},
+  {data: '2025-07-15', produto: 'Plano Business', cliente: 'AR/VR Solutions', valor: 1.00, notas: 'completa', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-07-18', produto: 'teste', cliente: 'Metaverse Platform', valor: 1.00, notas: 'print-info', venda: 'Pendente', canal: 'Eduzz'},
+  {data: '2025-07-22', produto: 'Plano Pro', cliente: '3D Modeling Corp', valor: 1.00, notas: 'info', venda: 'completa', canal: 'Manual'},
+  {data: '2025-07-25', produto: 'Produto de Teste CC', cliente: 'Gaming Studios', valor: 1.00, notas: 'vazio', venda: 'completa', canal: 'Sympla'},
+  
+  {data: '2025-08-01', produto: 'Plano Business', cliente: 'Streaming Services', valor: 1.00, notas: 'erro', venda: 'Cancelada', canal: 'Hotmart'},
+  {data: '2025-08-05', produto: 'teste', cliente: 'Content Platform', valor: 1.00, notas: 'print', venda: 'completa', canal: 'Eduzz'},
+  {data: '2025-08-08', produto: 'Plano Pro', cliente: 'Media Production', valor: 1.00, notas: 'print-info', venda: 'completa', canal: 'Manual'},
+  {data: '2025-08-12', produto: 'Plano Plus', cliente: 'Video Editing Pro', valor: 1.00, notas: 'completa', venda: 'completa', canal: 'Sympla'},
+  {data: '2025-08-15', produto: 'Produto de Teste CC', cliente: 'Audio Solutions', valor: 1.00, notas: 'info', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-08-19', produto: 'teste', cliente: 'Podcast Network', valor: 1.00, notas: 'vazio', venda: 'completa', canal: 'Eduzz'},
+  {data: '2025-08-22', produto: 'Plano Enterprise', cliente: 'Music Platform', valor: 1.00, notas: 'print-info', venda: 'Emitida', canal: 'Manual'},
+  {data: '2025-08-26', produto: 'Plano Pro', cliente: 'Live Events Tech', valor: 1.00, notas: 'vazio', venda: 'Pendente', canal: 'Sympla'},
+  
+  {data: '2025-09-02', produto: 'teste', cliente: 'Event Management', valor: 1.00, notas: 'info', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-09-05', produto: 'Plano Business', cliente: 'Ticketing System', valor: 1.00, notas: 'print', venda: 'completa', canal: 'Eduzz'},
+  {data: '2025-09-09', produto: 'Produto de Teste CC', cliente: 'Booking Platform', valor: 1.00, notas: 'vazio', venda: 'Em emissão', canal: 'Manual'},
+  {data: '2025-09-12', produto: 'Plano Pro', cliente: 'Hospitality Tech', valor: 1.00, notas: 'completa', venda: 'completa', canal: 'Sympla'},
+  {data: '2025-09-16', produto: 'teste', cliente: 'Travel Solutions', valor: 1.00, notas: 'print-info', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-09-19', produto: 'Plano Business', cliente: 'Tourism Platform', valor: 1.00, notas: 'info', venda: 'Cancelada', canal: 'Eduzz'},
+  {data: '2025-09-23', produto: 'Plano Enterprise', cliente: 'Rental Services', valor: 1.00, notas: 'vazio', venda: 'completa', canal: 'Manual'},
+  {data: '2025-09-26', produto: 'Produto de Teste CC', cliente: 'Property Tech', valor: 1.00, notas: 'completa', venda: 'completa', canal: 'Sympla'},
+  
+  {data: '2025-10-01', produto: 'teste', cliente: 'Real Estate Hub', valor: 1.00, notas: 'erro', venda: 'Pendente', canal: 'Hotmart'},
+  {data: '2025-10-04', produto: 'Plano Business', cliente: 'Construction Tech', valor: 1.00, notas: 'print', venda: 'completa', canal: 'Eduzz'},
+  {data: '2025-10-08', produto: 'Plano Enterprise', cliente: 'Architecture Software', valor: 1.00, notas: 'vazio', venda: 'completa', canal: 'Manual'},
+  {data: '2025-10-11', produto: 'Produto de Teste CC', cliente: 'Engineering Tools', valor: 1.00, notas: 'info', venda: 'Necessita de atenção', canal: 'Sympla'},
+  {data: '2025-10-15', produto: 'teste', cliente: 'CAD Solutions', valor: 1.00, notas: 'vazio', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-10-18', produto: 'Plano Business', cliente: 'BIM Platform', valor: 1.00, notas: 'completa', venda: 'completa', canal: 'Eduzz'},
+  {data: '2025-10-22', produto: 'Plano Enterprise', cliente: 'Project Management', valor: 1.00, notas: 'print-info', venda: 'Em emissão', canal: 'Manual'},
+  {data: '2025-10-25', produto: 'Plano Pro', cliente: 'Collaboration Tools', valor: 1.00, notas: 'info', venda: 'completa', canal: 'Sympla'},
+  
+  {data: '2025-11-03', produto: 'teste', cliente: 'Workflow Automation', valor: 1.00, notas: 'vazio', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-11-06', produto: 'Plano Business', cliente: 'Process Mining', valor: 1.00, notas: 'print', venda: 'Emitida', canal: 'Eduzz'},
+  {data: '2025-11-10', produto: 'Produto de Teste CC', cliente: 'RPA Solutions', valor: 1.00, notas: 'print-info', venda: 'Pendente', canal: 'Manual'},
+  {data: '2025-11-13', produto: 'Plano Pro', cliente: 'Integration Platform', valor: 1.00, notas: 'completa', venda: 'completa', canal: 'Sympla'},
+  {data: '2025-11-17', produto: 'teste', cliente: 'API Management', valor: 1.00, notas: 'vazio', venda: 'Cancelada', canal: 'Hotmart'},
+  {data: '2025-11-20', produto: 'Plano Business', cliente: 'ETL Services', valor: 1.00, notas: 'info', venda: 'completa', canal: 'Eduzz'},
+  {data: '2025-11-24', produto: 'Plano Enterprise', cliente: 'Data Warehouse Pro', valor: 1.00, notas: 'print-info', venda: 'completa', canal: 'Manual'},
+  {data: '2025-11-27', produto: 'Produto de Teste CC', cliente: 'Business Intelligence', valor: 1.00, notas: 'vazio', venda: 'Necessita de atenção', canal: 'Sympla'},
+  
+  {data: '2025-12-01', produto: 'teste', cliente: 'Analytics Dashboard', valor: 1.00, notas: 'completa', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-12-04', produto: 'Plano Business', cliente: 'Reporting Tools', valor: 1.00, notas: 'info', venda: 'completa', canal: 'Eduzz'},
+  {data: '2025-12-08', produto: 'Produto de Teste CC', cliente: 'Data Visualization', valor: 1.00, notas: 'erro', venda: 'Em emissão', canal: 'Manual'},
+  {data: '2025-12-10', produto: 'Produto de Teste CC', cliente: 'Cliente Completo', valor: 1.00, notas: 'vazio', venda: 'completa', canal: 'Sympla'},
+  {data: '2025-12-11', produto: 'Plano Pro', cliente: 'KPI Monitoring', valor: 1.00, notas: 'print-info', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-12-15', produto: 'teste', cliente: 'Performance Metrics', valor: 1.00, notas: 'vazio', venda: 'completa', canal: 'Eduzz'},
+  {data: '2025-12-18', produto: 'Plano Business', cliente: 'Forecast Systems', valor: 1.00, notas: 'completa', venda: 'Pendente', canal: 'Manual'},
+  {data: '2025-12-22', produto: 'Produto de Teste CC', cliente: 'Predictive Analytics', valor: 1.00, notas: 'info', venda: 'completa', canal: 'Sympla'},
+  {data: '2025-12-24', produto: 'teste', cliente: 'Caroline Alves - Cliente Teste', valor: 1.00, notas: 'print-info', venda: 'completa', canal: 'Hotmart'},
+  {data: '2025-12-26', produto: 'Plano Pro', cliente: 'AI Insights Platform', valor: 1.00, notas: 'print', venda: 'Emitida', canal: 'Eduzz'}
+];
+
+// Estado
+let vendasFiltradas = [...vendasData];
+let paginaAtual = 1;
+const itensPorPagina = 20;
+
+// Inicializar
+renderizarTabela();
+
+// Event Listeners
+document.getElementById('filtrosBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const panel = document.getElementById('filtrosPanel');
+  const inner = panel.querySelector('.filtros-panel-inner');
+  
+  panel.classList.toggle('active');
+  document.getElementById('acoesDropdown').classList.remove('active');
+  
+  // Ajustar altura do painel baseado no espaço disponível
+  if (panel.classList.contains('active')) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom - 10; // 10px de margem
+    const maxHeight = Math.min(600, spaceBelow);
+    
+    if (maxHeight > 200) { // Mínimo de 200px
+      inner.style.maxHeight = maxHeight + 'px';
+    }
+  }
+});
+
+document.getElementById('acoesBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  document.getElementById('acoesDropdown').classList.toggle('active');
+  document.getElementById('filtrosPanel').classList.remove('active');
+});
+
+document.getElementById('aplicarFiltros').addEventListener('click', aplicarFiltros);
+document.getElementById('limparFiltros').addEventListener('click', limparFiltros);
+document.getElementById('btnRelatorio').addEventListener('click', gerarRelatorio);
+document.getElementById('selectAll').addEventListener('change', selecionarTodos);
+document.getElementById('btnAnterior').addEventListener('click', () => mudarPagina(paginaAtual - 1));
+document.getElementById('btnProximo').addEventListener('click', () => mudarPagina(paginaAtual + 1));
+
+// Fechar dropdowns ao clicar fora
+document.addEventListener('click', () => {
+  document.getElementById('filtrosPanel').classList.remove('active');
+  document.getElementById('acoesDropdown').classList.remove('active');
+});
+
+// Prevenir fechar ao clicar dentro
+document.getElementById('filtrosPanel').addEventListener('click', (e) => {
+  e.stopPropagation();
+});
+
+// Funções
+function aplicarFiltros() {
+  const dataInicio = document.getElementById('filtroDataInicio').value;
+  const dataFim = document.getElementById('filtroDataFim').value;
+  const cliente = document.getElementById('filtroCliente').value.toLowerCase();
+  const produto = document.getElementById('filtroProduto').value.toLowerCase();
+  const canal = document.getElementById('filtroCanal').value;
+  const status = document.getElementById('filtroStatus').value;
+  
+  vendasFiltradas = vendasData.filter(venda => {
+    let passa = true;
+    
+    if (dataInicio && venda.data < dataInicio) passa = false;
+    if (dataFim && venda.data > dataFim) passa = false;
+    if (cliente && !venda.cliente.toLowerCase().includes(cliente)) passa = false;
+    if (produto && !venda.produto.toLowerCase().includes(produto)) passa = false;
+    if (canal && venda.canal !== canal) passa = false;
+    if (status && venda.venda !== status) passa = false;
+    
+    return passa;
+  });
+  
+  paginaAtual = 1;
+  renderizarTabela();
+  document.getElementById('filtrosPanel').classList.remove('active');
+  showToast(vendasFiltradas.length + ' vendas encontradas');
+}
+
+function limparFiltros() {
+  document.getElementById('filtroDataInicio').value = '2025-01-01';
+  document.getElementById('filtroDataFim').value = '2025-12-31';
+  document.getElementById('filtroCliente').value = '';
+  document.getElementById('filtroProduto').value = '';
+  document.getElementById('filtroCanal').value = '';
+  document.getElementById('filtroStatus').value = '';
+  document.getElementById('filtroTag').value = '';
+  document.getElementById('filtroTipoNFe').value = '';
+  
+  aplicarFiltros();
+  showToast('Filtros limpos');
+}
+
+function renderizarTabela() {
+  const tbody = document.getElementById('tabelaVendas');
+  const inicio = (paginaAtual - 1) * itensPorPagina;
+  const fim = inicio + itensPorPagina;
+  const vendasPagina = vendasFiltradas.slice(inicio, fim);
+  
+  tbody.innerHTML = vendasPagina.map(venda => `
+    <tr>
+      <td class="col-checkbox"><input type="checkbox"></td>
+      <td class="col-data">${formatarData(venda.data)}</td>
+      <td class="col-produto">${venda.produto}</td>
+      <td class="col-cliente">${venda.cliente}</td>
+      <td class="col-valor">R$ ${venda.valor.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
+      <td class="col-notas">${renderizarNotas(venda.notas)}</td>
+      <td class="col-venda">${renderizarVenda(venda.venda)}</td>
+      <td class="col-canal">${renderizarCanal(venda.canal)}</td>
+      <td class="col-acoes">${renderizarAcoes(venda.notas)}</td>
+    </tr>
+  `).join('');
+  
+  atualizarPaginacao();
+}
+
+function formatarData(data) {
+  const [ano, mes, dia] = data.split('-');
+  return `${dia}/${mes}/${ano}`;
+}
+
+function renderizarNotas(tipo) {
+  if (tipo === 'vazio') return '— —';
+  if (tipo === 'completa') return '';
+  if (tipo === 'info') return '<span class="nota-icon info">ⓘ</span><span class="nota-icon info">ⓘ</span>';
+  if (tipo === 'print') return '<span class="nota-icon print">🖨</span>';
+  if (tipo === 'print-info') return '<span class="nota-icon print">🖨</span><span class="nota-icon info">ⓘ</span>';
+  if (tipo === 'erro') return '<span class="nota-icon info">ⓘ</span>';
+  return '';
+}
+
+function renderizarVenda(status) {
+  const classes = {
+    'completa': 'completa',
+    'em garantia': 'garantia',
+    'Pendente': 'pendente',
+    'Cancelada': 'cancelada',
+    'Em emissão': 'emissao',
+    'Emitida': 'emitida',
+    'Necessita de atenção': 'atencao'
+  };
+  return `<span class="badge ${classes[status]}">${status}</span>`;
+}
+
+function renderizarCanal(canal) {
+  const classes = {
+    'Hotmart': 'canal-hotmart',
+    'Eduzz': 'canal-eduzz',
+    'Sympla': 'canal-sympla',
+    'Manual': 'canal-manual'
+  };
+  return `<span class="canal-badge ${classes[canal]}">${canal}</span>`;
+}
+
+function renderizarAcoes(notaStatus) {
+  if (notaStatus === 'erro') {
+    return `<button class="btn-visualizar btn-erro" onclick="showErroMessage()">Visualizar</button>`;
+  }
+  return `<button class="btn-visualizar">Visualizar</button>`;
+}
+
+function atualizarPaginacao() {
+  const totalPaginas = Math.ceil(vendasFiltradas.length / itensPorPagina);
+  document.getElementById('pageInfo').textContent = `Página ${paginaAtual} de ${totalPaginas}`;
+  
+  document.getElementById('btnAnterior').disabled = paginaAtual === 1;
+  document.getElementById('btnProximo').disabled = paginaAtual === totalPaginas || totalPaginas === 0;
+}
+
+function mudarPagina(novaPagina) {
+  const totalPaginas = Math.ceil(vendasFiltradas.length / itensPorPagina);
+  if (novaPagina < 1 || novaPagina > totalPaginas) return;
+  
+  paginaAtual = novaPagina;
+  renderizarTabela();
+  window.scrollTo(0, 0);
+}
+
+function gerarRelatorio() {
+  showToast('Gerando relatório...');
+  setTimeout(() => {
+    showToast('Relatório gerado com sucesso!');
+  }, 1500);
+}
+
+function selecionarTodos(e) {
+  const checkboxes = document.querySelectorAll('#tabelaVendas input[type="checkbox"]');
+  checkboxes.forEach(cb => cb.checked = e.target.checked);
+}
+
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 3000);
+}
+
+function showErroMessage() {
+  const overlay = document.createElement('div');
+  overlay.className = 'inlinePopupBackdrop';
+  overlay.style.position = 'fixed';
+  overlay.style.inset = '0';
+  overlay.style.background = 'rgba(0,0,0,.5)';
+  overlay.style.display = 'flex';
+  overlay.style.alignItems = 'center';
+  overlay.style.justifyContent = 'center';
+  overlay.style.zIndex = '10000';
+  overlay.style.overflowY = 'auto';
+  overlay.style.padding = '20px';
+
+  const content = document.createElement('div');
+  content.className = 'inlinePopupContent';
+  content.style.width = 'min(700px, 100%)';
+  content.style.maxHeight = '85vh';
+  content.style.background = '#fff';
+  content.style.borderRadius = '8px';
+  content.style.padding = '0';
+  content.style.position = 'relative';
+  content.style.overflowY = 'auto';
+
+  const closeBtn = document.createElement('button');
+  closeBtn.textContent = '✖';
+  closeBtn.style.position = 'sticky';
+  closeBtn.style.top = '8px';
+  closeBtn.style.right = '8px';
+  closeBtn.style.float = 'right';
+  closeBtn.style.width = '28px';
+  closeBtn.style.height = '28px';
+  closeBtn.style.border = 'none';
+  closeBtn.style.background = '#f5f5f5';
+  closeBtn.style.color = '#666';
+  closeBtn.style.fontSize = '16px';
+  closeBtn.style.cursor = 'pointer';
+  closeBtn.style.borderRadius = '50%';
+  closeBtn.style.zIndex = '1';
+  closeBtn.style.margin = '8px';
+  closeBtn.addEventListener('mouseenter', () => {
+    closeBtn.style.background = '#e0e0e0';
+    closeBtn.style.color = '#333';
+  });
+  closeBtn.addEventListener('mouseleave', () => {
+    closeBtn.style.background = '#f5f5f5';
+    closeBtn.style.color = '#666';
+  });
+  closeBtn.addEventListener('click', () => document.body.removeChild(overlay));
+
+  const innerContent = document.createElement('div');
+  innerContent.style.padding = '24px';
+
+  const header = document.createElement('div');
+  header.style.textAlign = 'center';
+  header.style.marginBottom = '24px';
+  header.style.paddingBottom = '16px';
+  header.style.borderBottom = '2px solid #f0f0f0';
+
+  const icon = document.createElement('div');
+  icon.style.fontSize = '56px';
+  icon.style.marginBottom = '12px';
+  icon.textContent = '⚠️';
+
+  const title = document.createElement('h2');
+  title.style.margin = '0';
+  title.style.fontSize = '22px';
+  title.style.color = '#c62828';
+  title.style.fontWeight = '600';
+  title.textContent = 'Erro E160 - Emissão da Nota Fiscal';
+
+  const subtitle = document.createElement('p');
+  subtitle.style.margin = '8px 0 0 0';
+  subtitle.style.fontSize = '14px';
+  subtitle.style.color = '#666';
+  subtitle.textContent = 'Arquivo em desacordo com o XML Schema';
+
+  header.appendChild(icon);
+  header.appendChild(title);
+  header.appendChild(subtitle);
+
+  const tutorialSection = document.createElement('div');
+  tutorialSection.style.marginBottom = '24px';
+
+  const tutorialTitle = document.createElement('h3');
+  tutorialTitle.style.margin = '0 0 12px 0';
+  tutorialTitle.style.fontSize = '16px';
+  tutorialTitle.style.color = '#333';
+  tutorialTitle.style.display = 'flex';
+  tutorialTitle.style.alignItems = 'center';
+  tutorialTitle.style.gap = '8px';
+  tutorialTitle.innerHTML = '<span style="font-size: 20px;">📖</span> Entenda o Problema';
+
+  const tutorialText = document.createElement('div');
+  tutorialText.style.fontSize = '14px';
+  tutorialText.style.lineHeight = '1.7';
+  tutorialText.style.color = '#555';
+  tutorialText.style.background = '#f8f9fa';
+  tutorialText.style.padding = '16px';
+  tutorialText.style.borderRadius = '6px';
+  tutorialText.style.borderLeft = '4px solid #ff9800';
+  tutorialText.innerHTML = `
+    Este erro ocorre quando há <strong>inconsistências no formato dos dados</strong> enviados para a prefeitura.<br><br>
+    <strong>Causas mais comuns:</strong><br>
+    • CPF/CNPJ com formatação incorreta<br>
+    • Descrição do serviço incompleta ou com caracteres especiais<br>
+    • Código de serviço inválido<br>
+    • Campos obrigatórios não preenchidos
+  `;
+
+  tutorialSection.appendChild(tutorialTitle);
+  tutorialSection.appendChild(tutorialText);
+
+  const optionsSection = document.createElement('div');
+  optionsSection.style.marginBottom = '20px';
+
+  const optionsTitle = document.createElement('h3');
+  optionsTitle.style.margin = '0 0 16px 0';
+  optionsTitle.style.fontSize = '16px';
+  optionsTitle.style.color = '#333';
+  optionsTitle.style.display = 'flex';
+  optionsTitle.style.alignItems = 'center';
+  optionsTitle.style.gap = '8px';
+  optionsTitle.innerHTML = '<span style="font-size: 20px;">🔧</span> Escolha uma Solução';
+
+  const option1 = createCorrectionOption(
+    'option1',
+    '1️⃣ Validação Automática de CPF/CNPJ',
+    'Verifica e corrige automaticamente a formatação de documentos (remove pontos, traços e espaços)',
+    '#4caf50'
+  );
+
+  const option2 = createCorrectionOption(
+    'option2',
+    '2️⃣ Validação do Código de Serviço',
+    'Valida se o código de serviço está correto conforme tabela da prefeitura e sugere correções',
+    '#2196f3'
+  );
+
+  const option3 = createCorrectionOption(
+    'option3',
+    '3️⃣ Limpeza de Caracteres Especiais',
+    'Remove caracteres especiais e emoji da descrição do serviço que podem causar erro no XML',
+    '#ff9800'
+  );
+
+  const option4 = createCorrectionOption(
+    'option4',
+    '✏️ Correção Manual',
+    'Editar manualmente todos os campos da nota fiscal para identificar e corrigir o problema',
+    '#9c27b0'
+  );
+
+  optionsSection.appendChild(optionsTitle);
+  optionsSection.appendChild(option1);
+  optionsSection.appendChild(option2);
+  optionsSection.appendChild(option3);
+  optionsSection.appendChild(option4);
+
+  const actionsDiv = document.createElement('div');
+  actionsDiv.style.display = 'flex';
+  actionsDiv.style.gap = '12px';
+  actionsDiv.style.marginTop = '24px';
+  actionsDiv.style.paddingTop = '20px';
+  actionsDiv.style.borderTop = '2px solid #f0f0f0';
+
+  const cancelBtn = document.createElement('button');
+  cancelBtn.textContent = 'Cancelar';
+  cancelBtn.style.flex = '1';
+  cancelBtn.style.padding = '12px 24px';
+  cancelBtn.style.border = '1px solid #ddd';
+  cancelBtn.style.background = '#fff';
+  cancelBtn.style.color = '#666';
+  cancelBtn.style.fontSize = '14px';
+  cancelBtn.style.fontWeight = '600';
+  cancelBtn.style.borderRadius = '6px';
+  cancelBtn.style.cursor = 'pointer';
+  cancelBtn.addEventListener('mouseenter', () => cancelBtn.style.background = '#f5f5f5');
+  cancelBtn.addEventListener('mouseleave', () => cancelBtn.style.background = '#fff');
+  cancelBtn.addEventListener('click', () => document.body.removeChild(overlay));
+
+  const applyBtn = document.createElement('button');
+  applyBtn.textContent = 'Aplicar Correção';
+  applyBtn.style.flex = '2';
+  applyBtn.style.padding = '12px 24px';
+  applyBtn.style.border = 'none';
+  applyBtn.style.background = '#1abc9c';
+  applyBtn.style.color = '#fff';
+  applyBtn.style.fontSize = '14px';
+  applyBtn.style.fontWeight = '600';
+  applyBtn.style.borderRadius = '6px';
+  applyBtn.style.cursor = 'pointer';
+  applyBtn.addEventListener('mouseenter', () => applyBtn.style.background = '#16a085');
+  applyBtn.addEventListener('mouseleave', () => applyBtn.style.background = '#1abc9c');
+  applyBtn.addEventListener('click', () => {
+    const selected = document.querySelector('input[name="correctionOption"]:checked');
+    if (!selected) {
+      alert('Por favor, selecione uma opção de correção.');
+      return;
+    }
+    applyCorrectionOption(selected.value);
+    document.body.removeChild(overlay);
+  });
+
+  actionsDiv.appendChild(cancelBtn);
+  actionsDiv.appendChild(applyBtn);
+
+  const helpLink = document.createElement('div');
+  helpLink.style.marginTop = '16px';
+  helpLink.style.textAlign = 'center';
+  helpLink.style.fontSize = '13px';
+  helpLink.innerHTML = `
+    <a href="https://atendimento.enotas.com.br/hc/pt-br/articles/35774090022797" 
+       target="_blank" 
+       rel="noopener" 
+       style="color: #1a73e8; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+      📚 Ver artigo completo no Centro de Ajuda
+      <span style="font-size: 11px;">↗</span>
+    </a>
+  `;
+
+  innerContent.appendChild(header);
+  innerContent.appendChild(tutorialSection);
+  innerContent.appendChild(optionsSection);
+  innerContent.appendChild(actionsDiv);
+  innerContent.appendChild(helpLink);
+
+  content.appendChild(closeBtn);
+  content.appendChild(innerContent);
+  overlay.appendChild(content);
+  document.body.appendChild(overlay);
+}
+
+function createCorrectionOption(id, title, description, color) {
+  const container = document.createElement('div');
+  container.style.marginBottom = '12px';
+  container.style.border = '2px solid #e0e0e0';
+  container.style.borderRadius = '8px';
+  container.style.padding = '16px';
+  container.style.cursor = 'pointer';
+  container.style.transition = 'all 0.2s';
+  
+  const radio = document.createElement('input');
+  radio.type = 'radio';
+  radio.name = 'correctionOption';
+  radio.value = id;
+  radio.id = id;
+  radio.style.marginRight = '12px';
+  radio.style.cursor = 'pointer';
+  radio.style.width = '18px';
+  radio.style.height = '18px';
+  radio.style.accentColor = color;
+  
+  const label = document.createElement('label');
+  label.htmlFor = id;
+  label.style.cursor = 'pointer';
+  label.style.display = 'flex';
+  label.style.alignItems = 'flex-start';
+  label.style.gap = '12px';
+  
+  const textDiv = document.createElement('div');
+  textDiv.style.flex = '1';
+  
+  const titleDiv = document.createElement('div');
+  titleDiv.style.fontSize = '15px';
+  titleDiv.style.fontWeight = '600';
+  titleDiv.style.color = '#333';
+  titleDiv.style.marginBottom = '4px';
+  titleDiv.textContent = title;
+  
+  const descDiv = document.createElement('div');
+  descDiv.style.fontSize = '13px';
+  descDiv.style.color = '#666';
+  descDiv.style.lineHeight = '1.5';
+  descDiv.textContent = description;
+  
+  textDiv.appendChild(titleDiv);
+  textDiv.appendChild(descDiv);
+  label.appendChild(radio);
+  label.appendChild(textDiv);
+  container.appendChild(label);
+  
+  container.addEventListener('mouseenter', () => {
+    container.style.borderColor = color;
+    container.style.background = color + '10';
+  });
+  container.addEventListener('mouseleave', () => {
+    container.style.borderColor = '#e0e0e0';
+    container.style.background = 'transparent';
+  });
+  container.addEventListener('click', (e) => {
+    if (e.target !== radio) {
+      radio.checked = true;
+    }
+  });
+  
+  return container;
+}
+
+function applyCorrectionOption(option) {
+  // Correção manual não tem o fluxo de sucesso
+  if (option === 'option4') {
+    alert('📝 Abrindo editor manual...\n\nRevise todos os campos da nota fiscal e corrija as informações necessárias.');
+    return;
+  }
+  
+  // Passo 1: Mostrar mensagem inicial de processamento
+  showProcessingMessage();
+}
+
+function showProcessingMessage() {
+  const overlay = document.createElement('div');
+  overlay.id = 'processingOverlay';
+  overlay.style.position = 'fixed';
+  overlay.style.inset = '0';
+  overlay.style.background = 'rgba(0,0,0,.5)';
+  overlay.style.display = 'flex';
+  overlay.style.alignItems = 'center';
+  overlay.style.justifyContent = 'center';
+  overlay.style.zIndex = '10001';
+
+  const content = document.createElement('div');
+  content.style.background = '#fff';
+  content.style.borderRadius = '8px';
+  content.style.padding = '32px 40px';
+  content.style.textAlign = 'center';
+  content.style.maxWidth = '500px';
+  content.style.boxShadow = '0 4px 20px rgba(0,0,0,0.2)';
+
+  const icon = document.createElement('div');
+  icon.style.fontSize = '48px';
+  icon.style.marginBottom = '16px';
+  icon.textContent = '⏳';
+
+  const message = document.createElement('p');
+  message.style.fontSize = '16px';
+  message.style.color = '#333';
+  message.style.margin = '0';
+  message.style.lineHeight = '1.6';
+  message.innerHTML = '<strong>Correção aplicada, lhe avisaremos em instantes se funcionou! ☺️</strong>';
+
+  content.appendChild(icon);
+  content.appendChild(message);
+  overlay.appendChild(content);
+  document.body.appendChild(overlay);
+
+  // Após 5 segundos, mostrar mensagem de sucesso
+  setTimeout(() => {
+    document.body.removeChild(overlay);
+    showSuccessConfirmation();
+  }, 5000);
+}
+
+function showSuccessConfirmation() {
+  const overlay = document.createElement('div');
+  overlay.id = 'confirmOverlay';
+  overlay.style.position = 'fixed';
+  overlay.style.inset = '0';
+  overlay.style.background = 'rgba(0,0,0,.5)';
+  overlay.style.display = 'flex';
+  overlay.style.alignItems = 'center';
+  overlay.style.justifyContent = 'center';
+  overlay.style.zIndex = '10001';
+
+  const content = document.createElement('div');
+  content.style.background = '#fff';
+  content.style.borderRadius = '8px';
+  content.style.padding = '32px 40px';
+  content.style.textAlign = 'center';
+  content.style.maxWidth = '550px';
+  content.style.boxShadow = '0 4px 20px rgba(0,0,0,0.2)';
+
+  const icon = document.createElement('div');
+  icon.style.fontSize = '56px';
+  icon.style.marginBottom = '16px';
+  icon.textContent = '✅';
+
+  const title = document.createElement('h3');
+  title.style.fontSize = '20px';
+  title.style.color = '#2e7d32';
+  title.style.margin = '0 0 12px 0';
+  title.style.fontWeight = '600';
+  title.textContent = 'Nota emitida com sucesso!';
+
+  const message = document.createElement('p');
+  message.style.fontSize = '15px';
+  message.style.color = '#555';
+  message.style.margin = '0 0 24px 0';
+  message.style.lineHeight = '1.6';
+  message.textContent = 'Deseja seguir com esta correção nas demais 5 vendas que apresentaram o mesmo erro?';
+
+  const buttonsDiv = document.createElement('div');
+  buttonsDiv.style.display = 'flex';
+  buttonsDiv.style.gap = '12px';
+  buttonsDiv.style.justifyContent = 'center';
+
+  const btnNo = document.createElement('button');
+  btnNo.textContent = 'Não';
+  btnNo.style.padding = '12px 32px';
+  btnNo.style.border = '1px solid #ddd';
+  btnNo.style.background = '#fff';
+  btnNo.style.color = '#666';
+  btnNo.style.fontSize = '14px';
+  btnNo.style.fontWeight = '600';
+  btnNo.style.borderRadius = '6px';
+  btnNo.style.cursor = 'pointer';
+  btnNo.style.minWidth = '100px';
+  btnNo.addEventListener('mouseenter', () => btnNo.style.background = '#f5f5f5');
+  btnNo.addEventListener('mouseleave', () => btnNo.style.background = '#fff');
+  btnNo.addEventListener('click', () => {
+    document.body.removeChild(overlay);
+    showToast('Correção aplicada apenas nesta venda');
+  });
+
+  const btnYes = document.createElement('button');
+  btnYes.textContent = 'Sim';
+  btnYes.style.padding = '12px 32px';
+  btnYes.style.border = 'none';
+  btnYes.style.background = '#1abc9c';
+  btnYes.style.color = '#fff';
+  btnYes.style.fontSize = '14px';
+  btnYes.style.fontWeight = '600';
+  btnYes.style.borderRadius = '6px';
+  btnYes.style.cursor = 'pointer';
+  btnYes.style.minWidth = '100px';
+  btnYes.addEventListener('mouseenter', () => btnYes.style.background = '#16a085');
+  btnYes.addEventListener('mouseleave', () => btnYes.style.background = '#1abc9c');
+  btnYes.addEventListener('click', () => {
+    document.body.removeChild(overlay);
+    applyBulkCorrection();
+  });
+
+  buttonsDiv.appendChild(btnNo);
+  buttonsDiv.appendChild(btnYes);
+
+  content.appendChild(icon);
+  content.appendChild(title);
+  content.appendChild(message);
+  content.appendChild(buttonsDiv);
+  overlay.appendChild(content);
+  document.body.appendChild(overlay);
+}
+
+function applyBulkCorrection() {
+  const overlay = document.createElement('div');
+  overlay.id = 'bulkProcessingOverlay';
+  overlay.style.position = 'fixed';
+  overlay.style.inset = '0';
+  overlay.style.background = 'rgba(0,0,0,.5)';
+  overlay.style.display = 'flex';
+  overlay.style.alignItems = 'center';
+  overlay.style.justifyContent = 'center';
+  overlay.style.zIndex = '10001';
+
+  const content = document.createElement('div');
+  content.style.background = '#fff';
+  content.style.borderRadius = '8px';
+  content.style.padding = '32px 40px';
+  content.style.textAlign = 'center';
+  content.style.maxWidth = '500px';
+  content.style.boxShadow = '0 4px 20px rgba(0,0,0,0.2)';
+
+  const icon = document.createElement('div');
+  icon.style.fontSize = '48px';
+  icon.style.marginBottom = '16px';
+  icon.textContent = '⏳';
+
+  const message = document.createElement('p');
+  message.style.fontSize = '16px';
+  message.style.color = '#333';
+  message.style.margin = '0';
+  message.style.lineHeight = '1.6';
+  message.innerHTML = '<strong>Correção aplicada, lhe avisaremos em instantes se funcionou! ☺️</strong>';
+
+  content.appendChild(icon);
+  content.appendChild(message);
+  overlay.appendChild(content);
+  document.body.appendChild(overlay);
+
+  // Após 3 segundos, fechar e mostrar toast de sucesso
+  setTimeout(() => {
+    document.body.removeChild(overlay);
+    showToast('✅ Correção aplicada com sucesso em todas as 5 vendas!');
+  }, 3000);
+}
+
+</script>
+
+</body>
+</html>
